@@ -16,7 +16,7 @@ vim.keymap.set("n", "<leader>ff", vim.lsp.buf.format)
 vim.keymap.set("n", "<leader>hl", ":noh<CR>")
 
 vim.keymap.set("n", "<leader>t", ":bel terminal<CR> :resize 10<CR> i")
-vim.keymap.set('t', '<Esc>', '<C-\\><C-n>', { noremap = true, silent = true })
+vim.keymap.set('t', '<Esc>', '<C-\\><C-n>', { noremap = true, silent = true }) -- So that ESC works in terminal mode.
 
 vim.pack.add({
 	{ src = "https://github.com/vague2k/vague.nvim" },
