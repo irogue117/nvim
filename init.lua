@@ -1,38 +1,89 @@
-vim.o.number = true
-vim.o.relativenumber = true
-vim.o.wrap = false
-vim.o.tabstop = 4
-vim.o.swapfile = false
-vim.o.signcolumn = "yes"
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.wrap = false
+vim.opt.tabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.swapfile = false
+vim.opt.signcolumn = "yes"
+vim.opt.background = "dark"
+
 vim.g.mapleader = " "
 
 vim.keymap.set("n", "<leader>o", ":update<CR> :source<CR>")
 vim.keymap.set("n", "<leader>w", ":write<CR>")
+vim.keymap.set("n", "<leader>q", ":quit<CR>")
 vim.keymap.set("n", "<leader>ff", vim.lsp.buf.format)
+vim.keymap.set("n", "<leader>hl", ":noh<CR>")
+
+vim.keymap.set("n", "<leader>t", ":bel terminal<CR> :resize 10<CR> i")
+vim.keymap.set('t', '<Esc>', '<C-\\><C-n>', { noremap = true, silent = true })
 
 vim.pack.add({
 	{ src = "https://github.com/vague2k/vague.nvim" },
+	{ src = "https://github.com/scottmckendry/cyberdream.nvim" },
 	{ src = "https://github.com/stevearc/oil.nvim" },
 	{ src = "https://github.com/nvim-mini/mini.pick" },
 	{ src = "https://github.com/neovim/nvim-lspconfig" },
+	{ src = "https://github.com/metalelf0/black-metal-theme-neovim" },
+	{ src = "https://github.com/mason-org/mason.nvim" },
 })
 
-vim.api.nvim_create_autocmd("LspAttach", {
-	callback = function(ev)
-		local client = vim.lsp.get_client_by_id(ev.data.client_id)
-		if client:supports_method("textDocument/completion") then
-			vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+vim.cmd("colorscheme cyberdream")
+
+vim.lsp.config("lua_ls", {
+	settings = {
+		Lua = {
+			diagnostics = {
+				globals = { 'vim' },
+			},
+		},
+	},
+})
+
+
+vim.api.nvim_create_autocmd('LspAttach', {
+	group = vim.api.nvim_create_augroup('my.lsp', {}),
+	callback = function(args)
+		local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+		--if client:supports_method('textDocument/implementation') then
+		-- Create a keymap for vim.lsp.buf.implementation ...
+		--end
+		-- Enable auto-completion. Note: Use CTRL-Y to select an item. |complete_CTRL-Y|
+		-- if client:supports_method('textDocument/completion') then
+		-- Optional: trigger autocompletion on EVERY keypress. May be slow!
+		local chars = {}; for i = 32, 126 do table.insert(chars, string.char(i)) end
+		client.server_capabilities.completionProvider.triggerCharacters = chars
+		vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+		-- end
+		-- Auto-format ("lint") on save.
+		-- Usually not needed if server supports "textDocument/willSaveWaitUntil".
+		if not client:supports_method('textDocument/willSaveWaitUntil')
+			and client:supports_method('textDocument/formatting') then
+			vim.api.nvim_create_autocmd('BufWritePre', {
+				group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
+				buffer = args.buf,
+				callback = function()
+					vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
+				end,
+			})
 		end
 	end,
 })
-vim.cmd("set completeopt+=noselect")
+vim.cmd [[set completeopt+=menuone,popup,noinsert]]
+-- vim.opt.completeopt = { "menuone", "popup", "noinsert" }
+-- vim.cmd("set completeopt+=noselect")
 
 require "mini.pick".setup()
 require "oil".setup()
+require "mason".setup()
 
-vim.keymap.set("n", "<leader>f", ":Pick files<CR>")
+vim.keymap.set("n", "<leader>f", ":Pick files tool='rg'<CR>")
+vim.keymap.set("n", "<leader>fg", ":Pick files tool='git'<CR>")
+
+vim.keymap.set("n", "<leader>g", ":Pick grep_live tool='rg'<CR>")
+vim.keymap.set("n", "<leader>gg", ":Pick grep_live tool='git'<CR>")
+
 vim.keymap.set("n", "<leader>h", ":Pick help<CR>")
 vim.keymap.set("n", "<leader>e", ":Oil<CR>")
-vim.lsp.enable({ "lua_ls" })
 
-vim.cmd("colorscheme vague")
+vim.lsp.enable({ "lua_ls", "clangd", "ty" })
