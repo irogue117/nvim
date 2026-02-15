@@ -5,18 +5,22 @@ vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.swapfile = false
 vim.opt.signcolumn = "yes"
-vim.opt.background = "dark"
+vim.opt.background = "light"
+vim.opt.scrolloff = 5
 
 vim.g.mapleader = " "
 
 vim.keymap.set("n", "<leader>o", ":update<CR> :source<CR>")
 vim.keymap.set("n", "<leader>w", ":write<CR>")
+vim.keymap.set("n", "<leader>W", ":wa<CR>")
 vim.keymap.set("n", "<leader>q", ":quit<CR>")
 vim.keymap.set("n", "<leader>ff", vim.lsp.buf.format)
 vim.keymap.set("n", "<leader>hl", ":noh<CR>")
+vim.keymap.set("n", "<leader>m", ":Man<CR>")
+vim.keymap.set("n", "<leader>ca", ":lua vim.lsp.buf.code_action()<CR>")
 
 vim.keymap.set("n", "<leader>t", ":bel terminal<CR> :resize 10<CR> i")
-vim.keymap.set('t', '<Esc>', '<C-\\><C-n>', { noremap = true, silent = true }) -- So that ESC works in terminal mode.
+vim.keymap.set('t', '<leader><Esc>', '<C-\\><C-n>', { noremap = true, silent = true }) -- So that ESC works in terminal mode.
 
 vim.pack.add({
 	{ src = "https://github.com/vague2k/vague.nvim" },
@@ -25,10 +29,13 @@ vim.pack.add({
 	{ src = "https://github.com/nvim-mini/mini.pick" },
 	{ src = "https://github.com/neovim/nvim-lspconfig" },
 	{ src = "https://github.com/metalelf0/black-metal-theme-neovim" },
-	{ src = "https://github.com/mason-org/mason.nvim" },
+	{ src = "https://github.com/windwp/nvim-autopairs" },
+	{ src = "https://github.com/chomosuke/typst-preview.nvim" },
+	{ src = "https://github.com/morhetz/gruvbox" },
+	{ src = "https://github.com/folke/tokyonight.nvim" },
 })
 
-vim.cmd("colorscheme cyberdream")
+vim.cmd("colorscheme gruvbox")
 
 vim.lsp.config("lua_ls", {
 	settings = {
@@ -39,7 +46,6 @@ vim.lsp.config("lua_ls", {
 		},
 	},
 })
-
 
 vim.api.nvim_create_autocmd('LspAttach', {
 	group = vim.api.nvim_create_augroup('my.lsp', {}),
@@ -75,8 +81,10 @@ vim.cmd [[set completeopt+=menuone,popup,noinsert]]
 
 require "mini.pick".setup()
 require "oil".setup()
-require "mason".setup()
+require "nvim-autopairs".setup()
 
+vim.keymap.set("n", "+", "<C-a>", { desc = "Increment under cursor", noremap = true })
+vim.keymap.set("n", "-", "<C-x>", { desc = "Decrement under cursor", noremap = true })
 vim.keymap.set("n", "<leader>f", ":Pick files tool='rg'<CR>")
 vim.keymap.set("n", "<leader>fg", ":Pick files tool='git'<CR>")
 
@@ -86,4 +94,4 @@ vim.keymap.set("n", "<leader>gg", ":Pick grep_live tool='git'<CR>")
 vim.keymap.set("n", "<leader>h", ":Pick help<CR>")
 vim.keymap.set("n", "<leader>e", ":Oil<CR>")
 
-vim.lsp.enable({ "lua_ls", "clangd", "ty" })
+vim.lsp.enable({ "lua_ls", "clangd", "ty", "bashls", "html", "tinymist", "zls", "phpactor" })
