@@ -58,7 +58,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
 		-- Enable auto-completion. Note: Use CTRL-Y to select an item. |complete_CTRL-Y|
 		-- if client:supports_method('textDocument/completion') then
 		-- Optional: trigger autocompletion on EVERY keypress. May be slow!
-		local chars = {}; for i = 32, 126 do table.insert(chars, string.char(i)) end
+		local chars = {}; for i = 32, 126 do
+			if i ~= 123 and i ~= 125 and i ~= 59 then
+				table.insert(chars, string.char(i))
+			end
+		end
 		client.server_capabilities.completionProvider.triggerCharacters = chars
 		vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
 		-- end
