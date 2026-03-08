@@ -18,6 +18,7 @@ vim.keymap.set("n", "<leader>ff", vim.lsp.buf.format)
 vim.keymap.set("n", "<leader>hl", ":noh<CR>")
 vim.keymap.set("n", "<leader>m", ":Man<CR>")
 vim.keymap.set("n", "<leader>ca", ":lua vim.lsp.buf.code_action()<CR>")
+vim.keymap.set("n", "<leader>jd", ":lua vim.lsp.buf.definition()<CR>")
 
 vim.keymap.set("n", "<leader>t", ":bel terminal<CR> :resize 10<CR> i")
 vim.keymap.set('t', '<leader><Esc>', '<C-\\><C-n>', { noremap = true, silent = true }) -- So that ESC works in terminal mode.
