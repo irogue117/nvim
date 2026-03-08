@@ -99,4 +99,5 @@ vim.keymap.set("n", "<leader>gg", ":Pick grep_live tool='git'<CR>")
 vim.keymap.set("n", "<leader>h", ":Pick help<CR>")
 vim.keymap.set("n", "<leader>e", ":Oil<CR>")
 
-vim.lsp.enable({ "lua_ls", "clangd", "ty", "bashls", "html", "tinymist", "zls", "phpactor" })
+vim.lsp.enable({ "lua_ls", "clangd", "ty", "bashls", "html", "tinymist", "zls", "phpactor", "metals", "jdtls", "lemminx",
+	"gleam", "denols", "vue-language-server", "vtsls"  })
