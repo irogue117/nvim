@@ -1,6 +1,7 @@
 vim.g.mapleader = " "
 vim.g.termguicolors = true
 
+vim.o.scrolloff = 5
 vim.o.nu = true
 vim.o.relativenumber = true
 vim.o.cursorline = true
