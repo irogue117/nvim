@@ -18,6 +18,7 @@ vim.o.undodir = os.getenv("HOME") .. "/.cache/nvim/undodir"
 vim.o.list = true
 --vim.o.listchars = "tabs:> "
 vim.o.path = "**"
+vim.o.virtualedit = "block"
 
 local map = vim.keymap.set
 
@@ -31,7 +32,6 @@ map("n", "<leader>w", ":write<CR>")
 map("n", "<leader>W", ":wa<CR>")
 map("n", "<leader>q", ":quit<CR>")
 map("n", "<leader>ff", vim.lsp.buf.format)
-map("n", "<leader>hl", ":noh<CR>")
 map("n", "<leader>m", ":Man<CR>")
 map("n", "<leader>ca", ":lua vim.lsp.buf.code_action()<CR>")
 map("n", "<leader>jd", ":lua vim.lsp.buf.definition()<CR>")
@@ -42,15 +42,16 @@ map('t', '<leader><Esc>', '<C-\\><C-n>', { noremap = true, silent = true }) -- S
 
 vim.pack.add({
     { src = "https://github.com/vague2k/vague.nvim" },
-    { src = "https://github.com/scottmckendry/cyberdream.nvim" },
     { src = "https://github.com/stevearc/oil.nvim" },
     { src = "https://github.com/nvim-mini/mini.pick" },
     { src = "https://github.com/neovim/nvim-lspconfig" },
-    { src = "https://github.com/metalelf0/black-metal-theme-neovim" },
     { src = "https://github.com/windwp/nvim-autopairs" },
     { src = "https://github.com/chomosuke/typst-preview.nvim" },
-    { src = "https://github.com/morhetz/gruvbox" },
-    { src = "https://github.com/folke/tokyonight.nvim" },
+    { src = "https://github.com/nvim-lua/plenary.nvim" },
+    { src = "https://github.com/nvim-neotest/nvim-nio" },
+    { src = "https://github.com/ej-shafran/compile-mode.nvim" },
+    { src = "https://github.com/mfussenegger/nvim-dap" },
+    { src = "https://github.com/rcarriga/nvim-dap-ui",        requires = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" } },
 })
 
 vim.cmd("colorscheme vague")
@@ -76,7 +77,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
         -- if client:supports_method('textDocument/completion') then
         -- Optional: trigger autocompletion on EVERY keypress. May be slow!
         local chars = {}; for i = 32, 126 do
-            if i ~= 123 and i ~= 125 and i ~= 59 then
+            if i ~= 123 and i ~= 125 and i ~= 59 then -- Keys I want this to ignore (TODO: Refactor, unsustainable)
                 table.insert(chars, string.char(i))
             end
         end
@@ -85,16 +86,17 @@ vim.api.nvim_create_autocmd('LspAttach', {
         -- end
         -- Auto-format ("lint") on save.
         -- Usually not needed if server supports "textDocument/willSaveWaitUntil".
-        if not client:supports_method('textDocument/willSaveWaitUntil')
-            and client:supports_method('textDocument/formatting') then
-            vim.api.nvim_create_autocmd('BufWritePre', {
-                group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
-                buffer = args.buf,
-                callback = function()
-                    vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
-                end,
-            })
-        end
+
+        -- if not client:supports_method('textDocument/willSaveWaitUntil')
+        --     and client:supports_method('textDocument/formatting') then
+        --     vim.api.nvim_create_autocmd('BufWritePre', {
+        --         group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
+        --         buffer = args.buf,
+        --         callback = function()
+        --             vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
+        --         end,
+        --     })
+        -- end
     end,
 })
 vim.cmd [[set completeopt+=menuone,popup,noinsert]]
@@ -110,8 +112,8 @@ vim.keymap.set("n", "-", "<C-x>", { desc = "Decrement under cursor", noremap = t
 vim.keymap.set("n", "<leader>fi", ":Pick files tool='rg'<CR>")
 vim.keymap.set("n", "<leader>fg", ":Pick files tool='git'<CR>")
 
-vim.keymap.set("n", "<leader>g", ":Pick grep_live tool='rg'<CR>")
-vim.keymap.set("n", "<leader>gg", ":Pick grep_live tool='git'<CR>")
+vim.keymap.set("n", "<leader>gl", ":Pick grep_live tool='rg'<CR>")
+vim.keymap.set("n", "<leader>glg", ":Pick grep_live tool='git'<CR>")
 
 vim.keymap.set("n", "<leader>h", ":Pick help<CR>")
 vim.keymap.set("n", "<leader>e", ":Oil<CR>")
