@@ -6,13 +6,14 @@ vim.o.nu = true
 vim.o.relativenumber = true
 vim.o.cursorline = true
 vim.o.expandtab = true
-vim.o.tabstop = 4
-vim.o.shiftwidth = 4
+vim.o.tabstop = 2
+vim.o.shiftwidth = 2
 vim.o.hlsearch = false
 vim.o.incsearch = true
 vim.o.swapfile = false
 vim.o.backup = false
-vim.o.wrap = false
+vim.o.wrap = true
+vim.o.wrapmargin = 20
 vim.o.undofile = true
 vim.o.undodir = os.getenv("HOME") .. "/.cache/nvim/undodir"
 vim.o.list = true
@@ -41,20 +42,19 @@ map("n", "<leader>t", ":bel terminal<CR> :resize 10<CR> i")
 map('t', '<leader><Esc>', '<C-\\><C-n>', { noremap = true, silent = true }) -- So that ESC works in terminal mode.
 
 vim.pack.add({
-    { src = "https://github.com/vague2k/vague.nvim" },
     { src = "https://github.com/stevearc/oil.nvim" },
     { src = "https://github.com/nvim-mini/mini.pick" },
-    { src = "https://github.com/neovim/nvim-lspconfig" },
+    { src = "https://github.com/irogue117/nvim-lspconfig.git" },
     { src = "https://github.com/windwp/nvim-autopairs" },
-    { src = "https://github.com/chomosuke/typst-preview.nvim" },
-    { src = "https://github.com/nvim-lua/plenary.nvim" },
-    { src = "https://github.com/nvim-neotest/nvim-nio" },
-    { src = "https://github.com/ej-shafran/compile-mode.nvim" },
-    { src = "https://github.com/mfussenegger/nvim-dap" },
+    -- { src = "https://github.com/nvim-lua/plenary.nvim" },
+    -- { src = "https://github.com/nvim-neotest/nvim-nio" },
+    -- { src = "https://github.com/ej-shafran/compile-mode.nvim" },
+    -- { src = "https://github.com/mfussenegger/nvim-dap" },
     { src = "https://github.com/rcarriga/nvim-dap-ui",        requires = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" } },
+    { src = "https://github.com/irogue117/templeos.nvim" },
 })
 
-vim.cmd("colorscheme vague")
+vim.cmd("colorscheme templeos")
 
 vim.lsp.config("lua_ls", {
     settings = {

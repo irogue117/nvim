@@ -109,6 +109,10 @@
       "rev": "fe7cfe9800a182274d0f868a74b7263b8c0c020b",
       "src": "https://github.com/folke/snacks.nvim"
     },
+    "templeos.nvim": {
+      "rev": "4842a522b9e2617481435444953a9026d5519d29",
+      "src": "https://github.com/LunarVim/templeos.nvim"
+    },
     "tokyonight.nvim": {
       "rev": "5da1b76e64daf4c5d410f06bcb6b9cb640da7dfd",
       "src": "https://github.com/folke/tokyonight.nvim"
