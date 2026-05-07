@@ -23,11 +23,6 @@ vim.o.virtualedit = "block"
 
 local map = vim.keymap.set
 
-map("n", "n", "nzzzv")
-map("n", "N", "Nzzzv")
-map("t", "<ESC>", "<C-\\><C-n>")
-map("n", ";", "q:")
-
 map("n", "<leader>o", ":update<CR> :source<CR>")
 map("n", "<leader>w", ":write<CR>")
 map("n", "<leader>W", ":wa<CR>")
@@ -35,73 +30,16 @@ map("n", "<leader>q", ":quit<CR>")
 map("n", "<leader>ff", vim.lsp.buf.format)
 map("n", "<leader>m", ":Man<CR>")
 map("n", "<leader>ca", ":lua vim.lsp.buf.code_action()<CR>")
-map("n", "<leader>jd", ":lua vim.lsp.buf.definition()<CR>")
-map({ "n", "v", "x" }, "<C-s>", [[:s/\V]], { desc = "Enter substitue mode in selection" })
-
-map("n", "<leader>t", ":bel terminal<CR> :resize 10<CR> i")
-map('t', '<leader><Esc>', '<C-\\><C-n>', { noremap = true, silent = true }) -- So that ESC works in terminal mode.
+-- map("n", "<leader>jd", ":lua vim.lsp.buf.definition()<CR>")
 
 vim.pack.add({
     { src = "https://github.com/stevearc/oil.nvim" },
     { src = "https://github.com/nvim-mini/mini.pick" },
-    { src = "https://github.com/irogue117/nvim-lspconfig.git" },
     { src = "https://github.com/windwp/nvim-autopairs" },
-    -- { src = "https://github.com/nvim-lua/plenary.nvim" },
-    -- { src = "https://github.com/nvim-neotest/nvim-nio" },
-    -- { src = "https://github.com/ej-shafran/compile-mode.nvim" },
-    -- { src = "https://github.com/mfussenegger/nvim-dap" },
-    { src = "https://github.com/rcarriga/nvim-dap-ui",        requires = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" } },
     { src = "https://github.com/irogue117/templeos.nvim" },
 })
 
 vim.cmd("colorscheme templeos")
-
-vim.lsp.config("lua_ls", {
-    settings = {
-        Lua = {
-            diagnostics = {
-                globals = { 'vim' },
-            },
-        },
-    },
-})
-
-vim.api.nvim_create_autocmd('LspAttach', {
-    group = vim.api.nvim_create_augroup('my.lsp', {}),
-    callback = function(args)
-        local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
-        --if client:supports_method('textDocument/implementation') then
-        -- Create a keymap for vim.lsp.buf.implementation ...
-        --end
-        -- Enable auto-completion. Note: Use CTRL-Y to select an item. |complete_CTRL-Y|
-        -- if client:supports_method('textDocument/completion') then
-        -- Optional: trigger autocompletion on EVERY keypress. May be slow!
-        local chars = {}; for i = 32, 126 do
-            if i ~= 123 and i ~= 125 and i ~= 59 then -- Keys I want this to ignore (TODO: Refactor, unsustainable)
-                table.insert(chars, string.char(i))
-            end
-        end
-        client.server_capabilities.completionProvider.triggerCharacters = chars
-        vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
-        -- end
-        -- Auto-format ("lint") on save.
-        -- Usually not needed if server supports "textDocument/willSaveWaitUntil".
-
-        -- if not client:supports_method('textDocument/willSaveWaitUntil')
-        --     and client:supports_method('textDocument/formatting') then
-        --     vim.api.nvim_create_autocmd('BufWritePre', {
-        --         group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
-        --         buffer = args.buf,
-        --         callback = function()
-        --             vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
-        --         end,
-        --     })
-        -- end
-    end,
-})
-vim.cmd [[set completeopt+=menuone,popup,noinsert]]
--- vim.opt.completeopt = { "menuone", "popup", "noinsert" }
--- vim.cmd("set completeopt+=noselect")
 
 require "mini.pick".setup()
 require "oil".setup()
@@ -109,14 +47,105 @@ require "nvim-autopairs".setup()
 
 vim.keymap.set("n", "+", "<C-a>", { desc = "Increment under cursor", noremap = true })
 vim.keymap.set("n", "-", "<C-x>", { desc = "Decrement under cursor", noremap = true })
-vim.keymap.set("n", "<leader>fi", ":Pick files tool='rg'<CR>")
-vim.keymap.set("n", "<leader>fg", ":Pick files tool='git'<CR>")
+-- vim.keymap.set("n", "<leader>fi", ":Pick files tool='rg'<CR>")
+-- vim.keymap.set("n", "<leader>fg", ":Pick files tool='git'<CR>")
 
-vim.keymap.set("n", "<leader>gl", ":Pick grep_live tool='rg'<CR>")
-vim.keymap.set("n", "<leader>glg", ":Pick grep_live tool='git'<CR>")
+-- vim.keymap.set("n", "<leader>gl", ":Pick grep_live tool='rg'<CR>")
+-- vim.keymap.set("n", "<leader>glg", ":Pick grep_live tool='git'<CR>")
 
 vim.keymap.set("n", "<leader>h", ":Pick help<CR>")
 vim.keymap.set("n", "<leader>e", ":Oil<CR>")
 
-vim.lsp.enable({ "lua_ls", "clangd", "ty", "bashls", "html", "tinymist", "zls", "phpactor", "metals", "jdtls", "lemminx",
-    "gleam", "denols", "vue-language-server", "vtsls", "rust_analyzer" })
+-- CTAGS
+
+vim.opt.tags:append(vim.fn.expand("~/systags")) -- tags for system libraries.
+
+vim.pack.add({
+  "https://github.com/hrsh7th/nvim-cmp",
+  "https://github.com/quangnguyen30192/cmp-nvim-tags", -- Tags source for nvim-cmp
+  "https://github.com/ibhagwan/fzf-lua",
+  "https://github.com/nvim-treesitter/nvim-treesitter"
+})
+
+-- Triggers vim.treesitter.start smartly on whatever buffer I open.
+-- Use nvim-treesitter to install parsers.
+vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, {
+  pattern = { "*.c", "*.h", "*.cpp", "*.hpp" },
+  callback = function(args) 
+    local bufnr = args.buf
+
+    local ext = vim.fn.expand("#" .. bufnr .. ":e") -- Get file extension of the buffer.
+    if (ext == "c" or ext == "h") then vim.treesitter.start(bufnr, "c")
+    elseif (ext == "cpp" or ext == "hpp") then vim.treesitter.start(bufnr, "cpp")
+    -- More to come.
+    end
+  end,
+})
+
+vim.opt.tags = ".tags,tags;" -- Search for tags in tags or .tags.
+vim.opt.complete:append("t")  -- Add tags to complete list.
+
+-- Tag based automcomplete.
+local cmp = require("cmp")
+cmp.setup({
+  mapping = cmp.mapping.preset.insert({
+    ["<C-Space>"] = cmp.mapping.complete(),
+    ["<CR>"] = cmp.mapping.confirm({ select = true }),
+    ["<Tab>"] = function(fallback)
+        if cmp.visible() then
+          cmp.select_next_item()
+        else
+          fallback()
+        end
+      end,
+    ["<Tab>"] = function(fallback)
+        if cmp.visible() then
+          cmp.select_prev_item()
+        else
+          fallback()
+        end
+      end
+  }),
+  sources = {
+    { name = "tags", keyword_length = 1, priority = 100 }, -- Priority for ctags results
+    { name = "buffer" },               -- Fallback to current file words
+  }
+})
+
+vim.keymap.set("n", "<leader>rt", function()
+  vim.cmd("!uctags -R -f .tags .")
+end, { desc = "Rebuild tags" })
+
+-- Direct jump to tag under cursor
+vim.keymap.set("n", "<leader>jd", function()
+  local word = vim.fn.expand("<cword>")
+  if word ~= "" then
+    vim.cmd("tag " .. word)
+  else
+    print("No word under cursor")
+  end
+end, { desc = "Jump to tag under cursor" })
+
+-- Show list of tags matching word under cursor.
+vim.keymap.set("n", "<leader>gt", ":tselect <C-r><C-w><CR>", { desc = "Select from matching tags" })
+
+local fzf = require("fzf-lua")
+
+vim.keymap.set("n", "<leader>st", fzf.tags, { desc = "Search Project Tags" })
+
+vim.keymap.set("n", "<leader>sw", fzf.tagstack, { desc = "Search Word in Tags" })
+
+vim.keymap.set("n", "<leader>sf", fzf.files, { desc = "Search Files" })
+
+vim.api.nvim_buf_set_option(0, "omnifunc", "v:lua.vim.tagfunc")
+
+-- Jump to tag
+vim.keymap.set("n", "<leader>tj", "<C-]>", { desc = "Tag Jump" })
+
+-- Jump back
+vim.keymap.set("n", "<leader>tb", "<C-t>", { desc = "Tag Back" })
+
+-- Tag selection list
+vim.keymap.set("n", "<leader>tl", "g<C-]>", { desc = "Tag List" })
+
+-- CTAGS
